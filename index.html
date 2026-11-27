@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>みかの誕生日</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Yomogi&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #fff6f0 0%, #fde8e9 50%, #f9f1e6 100%);
+      --card-shadow: 0 18px 38px rgba(130, 80, 90, 0.16), 0 6px 14px rgba(130, 80, 90, 0.08);
+      --card-shadow-hover: 0 24px 48px rgba(130, 80, 90, 0.24), 0 10px 20px rgba(130, 80, 90, 0.12);
+      --accent-pink: #e56b84;
+      --text-main: #4a3b3e;
+      --text-sub: #8c7277;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg-gradient);
+      font-family: 'Zen Maru Gothic', sans-serif;
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 3rem 1.25rem 4.5rem;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .floating-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .petal {
+      position: absolute;
+      background: rgba(255, 168, 184, 0.35);
+      border-radius: 150% 0 150% 0;
+      animation: floatDown linear infinite;
+    }
+
+    @keyframes floatDown {
+      0% { transform: translateY(-10vh) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.8; }
+      85% { opacity: 0.8; }
+      100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2.25rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #ffffff;
+      color: var(--accent-pink);
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 0.35rem 1rem;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(229, 107, 132, 0.15);
+      margin-bottom: 0.85rem;
+      letter-spacing: 0.08em;
+    }
+
+    h1 {
+      font-family: 'Yomogi', 'Zen Maru Gothic', cursive;
+      font-size: clamp(2.1rem, 5vw, 3.2rem);
+      color: #3d2c2e;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.6rem;
+      text-shadow: 2px 2px 0px rgba(255, 255, 255, 0.9);
+    }
+
+    .subtitle {
+      font-size: 0.98rem;
+      color: var(--text-sub);
+      margin-bottom: 1.2rem;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: #ffffff;
+      border: 1.5px solid rgba(229, 107, 132, 0.3);
+      color: var(--accent-pink);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 0.45rem 1.1rem;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(130, 80, 90, 0.08);
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover {
+      background: var(--accent-pink);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .cards-container {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      gap: 3rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .card-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .postcard-scene {
+      width: 100%;
+      aspect-ratio: 3 / 2;
+      perspective: 1600px;
+      cursor: pointer;
+    }
+
+    .postcard-scene.portrait {
+      max-width: 480px;
+      aspect-ratio: 2 / 3;
+    }
+
+    .postcard {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.8s cubic-bezier(0.34, 1.36, 0.64, 1), box-shadow 0.3s ease;
+      border-radius: 18px;
+      box-shadow: var(--card-shadow);
+    }
+
+    .postcard-scene:hover .postcard {
+      box-shadow: var(--card-shadow-hover);
+    }
+
+    .postcard.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .postcard-face {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #ffffff;
+      border: 10px solid #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .postcard-face img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background-color: #ffffff;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .postcard-back {
+      transform: rotateY(180deg);
+    }
+
+    .flip-hint-pill {
+      position: absolute;
+      bottom: 14px;
+      right: 14px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(4px);
+      color: var(--text-main);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      pointer-events: none;
+    }
+
+    .card-label {
+      font-size: 0.9rem;
+      color: var(--text-sub);
+      letter-spacing: 0.05em;
+    }
+
+    footer {
+      margin-top: 4rem;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-sub);
+      position: relative;
+      z-index: 1;
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 2rem 0.9rem 3.5rem; }
+      .cards-container { gap: 2.2rem; }
+      .postcard-face { border-width: 6px; border-radius: 14px; }
+      .postcard { border-radius: 14px; }
+      .flip-hint-pill { bottom: 10px; right: 10px; font-size: 0.72rem; padding: 4px 10px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+  <div class="floating-bg" id="floatingBg"></div>
+
+  <header>
+    <div class="badge">HAPPY BIRTHDAY POSTCARDS</div>
+    <h1>みかの誕生日</h1>
+    <p class="subtitle">點擊明信片翻面看看背後的訊息 ✨</p>
+    <div class="toolbar">
+      <button class="btn" id="flipAllBtn">全部翻到背面</button>
+      <button class="btn" id="resetAllBtn">全部翻回正面</button>
+    </div>
+  </header>
+
+  <main class="cards-container" id="cardsContainer"></main>
+
+  <footer>
+    Made with ❤️ for Mika
+  </footer>
+
+  <script>
+    const cardIds = [1, 2, 3];
+    const imageExtension = 'jpg';
+    const container = document.getElementById('cardsContainer');
+    const flippedSet = new Set();
+    let celebrated = false;
+
+    function checkAllFlipped() {
+      if (flippedSet.size === cardIds.length && !celebrated) {
+        celebrated = true;
+        launchConfetti();
+      }
+    }
+
+    cardIds.forEach((id) => {
+      const frontSrc = `./${id}.${imageExtension}`;
+      const backSrc = `./${id}back.${imageExtension}`;
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'card-wrapper';
+
+      wrapper.innerHTML = `
+        <div class="postcard-scene" role="button" tabindex="0" aria-label="第 ${id} 張生日明信片，點擊翻轉">
+          <div class="postcard">
+            <div class="postcard-face postcard-front">
+              <img src="${frontSrc}" alt="明信片 ${id} 正面" loading="lazy" />
+              <span class="flip-hint-pill">↻ 點擊翻到背面</span>
+            </div>
+            <div class="postcard-face postcard-back">
+              <img src="${backSrc}" alt="明信片 ${id} 背面" loading="lazy" />
+              <span class="flip-hint-pill">↺ 點擊翻回正面</span>
+            </div>
+          </div>
+        </div>
+        <div class="card-label">No. 0${id}</div>
+      `;
+
+      const scene = wrapper.querySelector('.postcard-scene');
+      const postcard = wrapper.querySelector('.postcard');
+
+      const toggleFlip = () => {
+        const isFlipped = postcard.classList.toggle('is-flipped');
+        if (isFlipped) {
+          flippedSet.add(id);
+          checkAllFlipped();
+        } else {
+          flippedSet.delete(id);
+        }
+      };
+
+      scene.addEventListener('click', toggleFlip);
+      scene.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleFlip();
+        }
+      });
+
+      container.appendChild(wrapper);
+    });
+
+    document.getElementById('flipAllBtn').addEventListener('click', () => {
+      document.querySelectorAll('.postcard').forEach((card, idx) => {
+        card.classList.add('is-flipped');
+        flippedSet.add(cardIds[idx]);
+      });
+      checkAllFlipped();
+    });
+
+    document.getElementById('resetAllBtn').addEventListener('click', () => {
+      document.querySelectorAll('.postcard').forEach((card) => {
+        card.classList.remove('is-flipped');
+      });
+      flippedSet.clear();
+    });
+
+    const bg = document.getElementById('floatingBg');
+    for (let i = 0; i < 16; i++) {
+      const petal = document.createElement('div');
+      petal.className = 'petal';
+      const size = Math.random() * 12 + 8;
+      petal.style.width = `${size}px`;
+      petal.style.height = `${size * 0.75}px`;
+      petal.style.left = `${Math.random() * 100}%`;
+      petal.style.animationDuration = `${Math.random() * 10 + 10}s`;
+      petal.style.animationDelay = `${Math.random() * 10}s`;
+      bg.appendChild(petal);
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confettiCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#ff758f', '#ffb3c1', '#ffd166', '#a0c4ff', '#bdb2ff', '#ff9f1c'];
+      const pieces = Array.from({ length: 120 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * canvas.height * 0.5,
+        w: Math.random() * 9 + 5,
+        h: Math.random() * 5 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vy: Math.random() * 3 + 2.2,
+        vx: (Math.random() - 0.5) * 2.5,
+        rot: Math.random() * 360,
+        vrot: (Math.random() - 0.5) * 8
+      }));
+
+      let frame = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        frame++;
+        if (frame < 240) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      draw();
+    }
+  </script>
+</body>
+</html>
